@@ -110,13 +110,24 @@ body {
 .mini-glass-card-3d { flex: 1; padding: 12px; font-size: 0.8rem; flex-direction: row; justify-content: flex-start; gap: 10px;}
 .call-info { text-align: left; display: flex; flex-direction: column; }
 
-.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+.gallery-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) !important;
+    gap: 15px;
+    padding: 10px;
+}
 .gallery-item { background: var(--ios-glass); border: 1px solid var(--ios-border); border-radius: 15px; padding: 8px; cursor: pointer; }
-.gallery-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+.gallery-img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 10px; }
 .gallery-desc { font-size: 0.85rem; font-weight: 700; display: block; margin-top: 5px; text-align: left; }
 .gallery-price { font-size: 0.8rem; color: var(--accent-color); font-weight: 800; display: block; text-align: left; }
 
-#announcement-text { line-height: 1.8; text-align: center; }
+#announcement-text {
+    line-height: 2.2 !important;
+    text-align: center;
+    padding: 20px;
+    font-size: 1.1rem;
+    display: block;
+}
 
 .order-announcement-card { display: flex; justify-content: center; align-items: center; }
 
