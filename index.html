@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>မြတ်သုတ Stationery Store</title>
+    <link rel="icon" href="https://i.ibb.co/GQnDhY6G/IMG-3425.png" type="image/png">
+    <meta property="og:image" content="https://i.ibb.co/GQnDhY6G/IMG-3425.png">
+    <meta property="og:title" content="မြတ်သုတ Stationery Store">
+    <meta property="og:description" content="မြတ်သုတ Stationery store မှ ကြိုဆိုပါသည် ။ Quality stationery for your creative journey">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="bottom-nav">
+        <a href="javascript:void(0)" class="nav-item active" onclick="showSection('contacts', this)">
+            <span class="nav-icon-box">🏠</span>
+            <span class="nav-label">Home</span>
+        </a>
+        <a href="javascript:void(0)" class="nav-item" onclick="showSection('gallery', this)">
+            <span class="nav-icon-box">🖼️</span>
+            <span class="nav-label">Gallery</span>
+        </a>
+        <a href="javascript:void(0)" class="nav-item" onclick="showSection('order', this)">
+            <span class="nav-icon-box">🛒</span>
+            <span class="nav-label">Order</span>
+        </a>
+        <a href="javascript:void(0)" class="nav-item" id="themeToggleNav">
+            <span class="nav-icon-box" id="themeIconNav">☀️</span>
+            <span class="nav-label" id="themeTextNav">Mode</span>
+        </a>
+    </nav>
+
+    <div class="liquid-bg">
+        <div class="glass-blob blob-purple"></div>
+        <div class="glass-blob blob-blue"></div>
+        <div class="glass-blob blob-yellow"></div>
+    </div>
+    <div class="paper-grid"></div>
+
+    <main class="container">
+        <header class="profile">
+            <div class="logo-spinning-glow">
+                <img src="logo-square.png" alt="Myat Thuta Logo" class="avatar">
+            </div>
+            <h1 class="main-title">မြတ်သုတ Stationery Store</h1>
+            <p class="tagline">"Quality Stationery for Your Creative Journey"</p>
+        </header>
+
+        <section id="gallery-section" class="content-section" style="display: none;">
+            <h2 class="section-title">Product Gallery</h2>
+            <div class="gallery-layout">
+                <aside class="gallery-sidebar">
+                    <div id="filter-container" class="filter-container">
+                        <button class="filter-btn active" onclick="filterGallery('all')">All</button>
+                    </div>
+                </aside>
+                <div class="gallery-main">
+                    <div id="gallery-container" class="gallery-grid">
+                        <p class="loading-text">ပုံများ ရယူနေသည်...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+            <span class="close-lightbox" onclick="closeLightbox()">×</span>
+            <img class="lightbox-content" id="lightbox-img">
+            <div id="lightbox-caption"></div>
+        </div>
+
+        <section id="order-section" class="content-section" style="display: none;">
+            <div class="order-page-container">
+                <h2 class="section-title announcement-title">Store Announcement</h2>
+                <div class="order-announcement-card glass-card-3d">
+                    <p id="announcement-text" class="announcement-text">Loading...</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="contacts-section" class="links content-section">
+            <a href="https://www.facebook.com/share/1DcpmT33ZC/?mibextid=wwXIfr" class="glass-card-3d" target="_blank">
+                <div class="card-content">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b8/2021_Facebook_icon.svg" class="nav-icon">
+                    <span>Facebook Page</span>
+                </div>
+                <span class="arrow">→</span>
+            </a>
+
+            <a href="https://maps.app.goo.gl/wr6cY4Ur6GPEYSU86?g_st=ic" class="glass-card-3d" target="_blank">
+                <div class="card-content">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/a/aa/Google_Maps_icon_%282020%29.svg" class="nav-icon">
+                    <span>Google Maps</span>
+                </div>
+                <span class="arrow">→</span>
+            </a>
+
+            <a href="https://t.me/kyawswaroo1988" class="glass-card-3d" target="_blank">
+                <div class="card-content">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" class="nav-icon">
+                    <span>Telegram Contact</span>
+                </div>
+                <span class="arrow">→</span>
+            </a>
+
+            <div class="call-row">
+                <a href="tel:+959795147186" class="mini-glass-card-3d">
+                    <div class="liquid-icon-circle">📞</div>
+                    <div class="call-info">
+                        <span class="label">Line 1</span>
+                        <span class="number">09795147186</span>
+                    </div>
+                </a>
+                <a href="tel:+959795505226" class="mini-glass-card-3d">
+                    <div class="liquid-icon-circle">📞</div>
+                    <div class="call-info">
+                        <span class="label">Line 2</span>
+                        <span class="number">09795505226</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p>© 2025 Myat Thuta Stationery Store</p>
+            <p class="credit">Made with ❤️ for your creativity</p>
+        </footer>
+    </main>
+
+    <button id="backToTop" class="back-to-top" aria-label="Back to top">↑</button>
+
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
