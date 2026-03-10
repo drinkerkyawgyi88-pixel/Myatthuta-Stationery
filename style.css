@@ -81,6 +81,11 @@ body {
     100% { filter: blur(10px) hue-rotate(360deg); }
 }
 
+@keyframes zoomIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
 /* Logo ကို Hover (Mouse ထောက်) လိုက်ရင် ပိုကြီးလာပြီး တောက်လာမယ် */
 .logo-spinning-glow:hover {
     transform: scale(1.1) rotate(5deg);
@@ -105,19 +110,24 @@ body {
 .mini-glass-card-3d { flex: 1; padding: 12px; font-size: 0.8rem; flex-direction: row; justify-content: flex-start; gap: 10px;}
 .call-info { text-align: left; display: flex; flex-direction: column; }
 
-.gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
 .gallery-item { background: var(--ios-glass); border: 1px solid var(--ios-border); border-radius: 15px; padding: 8px; cursor: pointer; }
 .gallery-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
 .gallery-desc { font-size: 0.85rem; font-weight: 700; display: block; margin-top: 5px; text-align: left; }
 .gallery-price { font-size: 0.8rem; color: var(--accent-color); font-weight: 800; display: block; text-align: left; }
 
+#announcement-text { line-height: 1.8; text-align: center; }
+
+.order-announcement-card { display: flex; justify-content: center; align-items: center; }
+
 .filter-container { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 10px; margin-bottom: 15px; scrollbar-width: none; }
 .filter-btn { padding: 6px 14px; border-radius: 15px; border: 1px solid var(--ios-border); background: var(--ios-glass); color: var(--brand-ink); font-size: 0.8rem; font-weight: 700; white-space: nowrap; cursor: pointer;}
 .filter-btn.active { background: var(--accent-color); color: white; }
 
-.lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(12px); z-index: 3000; display: none; align-items: center; justify-content: center; flex-direction: column; opacity: 0; transition: opacity 0.3s ease; }
-.lightbox.active { display: flex; opacity: 1; }
+.lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(12px); z-index: 3000; display: none; align-items: center; justify-content: center; flex-direction: column; opacity: 0; transition: opacity 0.3s ease; cursor: auto; }
+.lightbox.active { display: flex; opacity: 1; cursor: zoom-out; }
 .lightbox-content { max-width: 90%; max-height: 70vh; border-radius: 10px; object-fit: contain; }
+.lightbox.active .lightbox-content { animation: zoomIn 0.3s ease; }
 #lightbox-caption { color: white; margin-top: 15px; font-weight: bold; text-align: center; max-width: 90%; word-wrap: break-word; }
 .close-lightbox { position: absolute; top: 20px; right: 20px; color: white; font-size: 35px; cursor: pointer; }
 
