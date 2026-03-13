@@ -106,6 +106,86 @@ function renderGallery(items) {
     }).join('');
 }
 
+// --- Keyword Map: patterns scanned against descriptions ---
+const KEYWORD_MAP = [
+    { pattern: /blind\s*box/i,   label: 'Blind Box' },
+    { pattern: /ဘောပင်/,          label: 'ဘောပင် (Pen)' },
+    { pattern: /ခဲတံ/,            label: 'ခဲတံ (Pencil)' },
+    { pattern: /စာအုပ်/,           label: 'စာအုပ် (Notebook)' },
+    { pattern: /စတစ်ကာ/,          label: 'စတစ်ကာ (Sticker)' },
+    { pattern: /တိပ်/,             label: 'တိပ် (Tape)' },
+    { pattern: /ဖိုင်/,             label: 'ဖိုင် (File)' },
+    { pattern: /ကြက်ခြေခတ်/,      label: 'ကြက်ခြေခတ် (Clip)' },
+    { pattern: /ကြေးနီဆိုင်း/,     label: 'ကြေးနီဆိုင်း (Crayon)' },
+    { pattern: /ရေဆိုး/,           label: 'ရေဆိုး (Watercolor)' },
+    { pattern: /brush/i,           label: 'Brush' },
+    { pattern: /marker/i,          label: 'Marker' },
+    { pattern: /eraser/i,          label: 'Eraser' },
+    { pattern: /ruler/i,           label: 'Ruler' },
+    { pattern: /highlighter/i,     label: 'Highlighter' },
+    { pattern: /scissors/i,        label: 'Scissors' },
+    { pattern: /glue/i,            label: 'Glue' },
+    { pattern: /notebook/i,        label: 'Notebook' },
+    { pattern: /pen/i,             label: 'Pen' },
+    { pattern: /pencil/i,          label: 'Pencil' },
+];
+
+// Returns unique categories + keywords that actually appear in the loaded data
+function buildDynamicSuggestions() {
+    const categories = [...new Set(allGalleryData.map(i => i.Category).filter(Boolean))];
+
+    const keywords = KEYWORD_MAP.filter(({ pattern }) =>
+        allGalleryData.some(i => pattern.test(i.Description || ''))
+    );
+
+    return { categories, keywords };
+}
+
+// Shuffle helper
+function shuffleArray(arr) {
+    return arr.slice().sort(() => Math.random() - 0.5);
+}
+
+// --- Suggestions Panel Logic ---
+function showSuggestions() {
+    const { categories, keywords } = buildDynamicSuggestions();
+    const list = document.getElementById('suggestions-list');
+    list.innerHTML = '';
+
+    // Up to 5 random categories as purple chips
+    const randomCats = shuffleArray(categories).slice(0, 5);
+    randomCats.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'suggestion-chip chip-category';
+        btn.dataset.type = 'category';
+        btn.dataset.value = cat;
+        btn.textContent = '📂 ' + cat;
+        list.appendChild(btn);
+    });
+
+    // Up to 4 keyword chips that exist in the data, avoid duplicating category names
+    const catSet = new Set(categories.map(c => c.toLowerCase()));
+    const filteredKw = keywords.filter(k => !catSet.has(k.label.split(' (')[0].toLowerCase()));
+    shuffleArray(filteredKw).slice(0, 4).forEach(({ label }) => {
+        const btn = document.createElement('button');
+        btn.className = 'suggestion-chip chip-keyword';
+        btn.dataset.type = 'keyword';
+        btn.dataset.value = label.split(' (')[0]; // bare term for searching
+        btn.textContent = '🔍 ' + label;
+        list.appendChild(btn);
+    });
+
+    document.getElementById('search-suggestions').classList.add('visible');
+    document.getElementById('filter-container').style.display = 'none';
+    document.getElementById('gallery-container').style.display = 'none';
+}
+
+function hideSuggestions() {
+    document.getElementById('search-suggestions').classList.remove('visible');
+    document.getElementById('filter-container').style.display = '';
+    document.getElementById('gallery-container').style.display = '';
+}
+
 // --- Advanced Search Execution ---
 function executeSearch() {
     const term = document.getElementById('gallery-search').value.trim();
@@ -128,10 +208,8 @@ function executeSearch() {
         (i.Description || '').toLowerCase().includes(lowerTerm)
     );
 
-    // 2. Categories that have direct matches
+    // 2. Categories of direct matches → find related items
     const matchedCategories = new Set(directMatches.map(i => i.Category).filter(Boolean));
-
-    // 3. Related items: same category but not already a direct match
     const directURLs = new Set(directMatches.map(i => i.ImageURL));
     const related = allGalleryData.filter(i =>
         !directURLs.has(i.ImageURL) && matchedCategories.has(i.Category)
@@ -162,40 +240,32 @@ function filterGallery(cat) {
     });
 }
 
-// --- Suggestions Panel Logic ---
-function showSuggestions() {
-    document.getElementById('search-suggestions').classList.add('visible');
-    document.getElementById('filter-container').style.display = 'none';
-    document.getElementById('gallery-container').style.display = 'none';
-}
-
-function hideSuggestions() {
-    document.getElementById('search-suggestions').classList.remove('visible');
-    document.getElementById('filter-container').style.display = '';
-    document.getElementById('gallery-container').style.display = '';
-}
-
-function selectSuggestion(keyword) {
-    document.getElementById('gallery-search').value = keyword;
-    executeSearch();
-    document.getElementById('gallery-search').blur();
-}
-
-// Wire up suggestion chips via delegation (prevents blur-before-click on desktop)
+// Wire up suggestion chips via delegation (mousedown prevents blur-before-click on desktop)
 document.getElementById('suggestions-list').addEventListener('mousedown', function(e) {
-    e.preventDefault(); // keep focus on input so blur doesn't fire before click
+    e.preventDefault();
 });
 document.getElementById('suggestions-list').addEventListener('click', function(e) {
     const chip = e.target.closest('.suggestion-chip');
     if (!chip) return;
-    selectSuggestion(chip.dataset.keyword);
+
+    if (chip.dataset.type === 'category') {
+        // Category chip: filter by category, clear search text
+        hideSuggestions();
+        document.getElementById('gallery-search').value = '';
+        document.getElementById('gallery-search').blur();
+        filterGallery(chip.dataset.value);
+    } else {
+        // Keyword chip: run text search
+        document.getElementById('gallery-search').value = chip.dataset.value;
+        document.getElementById('gallery-search').blur();
+        executeSearch();
+    }
 });
 
 // Search input events
 const gallerySearchInput = document.getElementById('gallery-search');
 gallerySearchInput.addEventListener('focus', showSuggestions);
 gallerySearchInput.addEventListener('blur', function() {
-    // Small delay so a chip click can fire first
     setTimeout(hideSuggestions, 150);
 });
 
@@ -205,7 +275,7 @@ document.getElementById('search-btn').addEventListener('click', function() {
     executeSearch();
 });
 
-// Allow pressing Enter to search
+// Enter key triggers search
 gallerySearchInput.addEventListener('keydown', function(e) {
     if (e.key === 'Enter') {
         this.blur();

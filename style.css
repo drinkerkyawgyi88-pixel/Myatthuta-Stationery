@@ -176,7 +176,8 @@ body {
 /* --- Glassmorphism Search Input --- */
 .gallery-search-input {
     flex: 1;
-    padding: 10px 14px;
+    height: 44px;
+    padding: 0 14px;
     border-radius: 15px;
     border: 1px solid var(--ios-border);
     background: var(--ios-glass);
@@ -186,12 +187,14 @@ body {
     font-family: 'Quicksand', sans-serif;
     font-size: 0.9rem;
     font-weight: 600;
+    line-height: 44px;
     outline: none;
     box-shadow: var(--glass-shadow);
     transition: border-color 0.3s, box-shadow 0.3s;
     -webkit-appearance: none;
     appearance: none;
     min-width: 0;
+    vertical-align: middle;
 }
 .gallery-search-input::placeholder { opacity: 0.65; }
 .gallery-search-input:focus {
@@ -202,7 +205,8 @@ body {
 /* --- Search Button --- */
 .search-btn {
     flex-shrink: 0;
-    padding: 10px 16px;
+    height: 44px;
+    padding: 0 16px;
     border-radius: 15px;
     border: 1px solid var(--ios-border);
     background: var(--accent-color);
@@ -267,6 +271,14 @@ body {
 }
 .suggestion-chip:active { transform: scale(0.95); }
 .suggestion-chip:hover  { background: rgba(168, 85, 247, 0.15); border-color: var(--accent-color); }
+
+.chip-category {
+    border-color: rgba(168, 85, 247, 0.45);
+    background: rgba(168, 85, 247, 0.08);
+}
+.chip-keyword {
+    border-color: var(--ios-border);
+}
 
 /* --- Skeleton Shimmer --- */
 @keyframes shimmer {
