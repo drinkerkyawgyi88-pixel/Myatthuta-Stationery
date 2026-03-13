@@ -166,9 +166,16 @@ body {
     transition: top 0.1s ease;
 }
 
+/* --- Search Row (input + button) --- */
+.search-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
 /* --- Glassmorphism Search Input --- */
 .gallery-search-input {
-    width: 100%;
+    flex: 1;
     padding: 10px 14px;
     border-radius: 15px;
     border: 1px solid var(--ios-border);
@@ -184,12 +191,82 @@ body {
     transition: border-color 0.3s, box-shadow 0.3s;
     -webkit-appearance: none;
     appearance: none;
+    min-width: 0;
 }
 .gallery-search-input::placeholder { opacity: 0.65; }
 .gallery-search-input:focus {
     border-color: var(--accent-color);
     box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
 }
+
+/* --- Search Button --- */
+.search-btn {
+    flex-shrink: 0;
+    padding: 10px 16px;
+    border-radius: 15px;
+    border: 1px solid var(--ios-border);
+    background: var(--accent-color);
+    color: white;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--glass-shadow);
+    transition: opacity 0.2s, transform 0.15s;
+    white-space: nowrap;
+}
+.search-btn:active { opacity: 0.8; transform: scale(0.96); }
+
+/* --- Suggestions Panel --- */
+.search-suggestions {
+    display: none;
+    background: var(--ios-glass);
+    backdrop-filter: var(--glass-blur) saturate(180%);
+    -webkit-backdrop-filter: var(--glass-blur) saturate(180%);
+    border: 1px solid var(--ios-border);
+    border-radius: 16px;
+    padding: 14px 12px 12px;
+    margin-bottom: 15px;
+    box-shadow: var(--glass-shadow);
+    animation: fadeSlideIn 0.2s ease;
+}
+.search-suggestions.visible { display: block; }
+
+@keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.suggestions-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    opacity: 0.55;
+    margin-bottom: 10px;
+    text-align: left;
+    letter-spacing: 0.04em;
+}
+
+.suggestions-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.suggestion-chip {
+    padding: 7px 13px;
+    border-radius: 20px;
+    border: 1px solid var(--ios-border);
+    background: var(--ios-glass);
+    color: var(--brand-ink);
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    white-space: nowrap;
+}
+.suggestion-chip:active { transform: scale(0.95); }
+.suggestion-chip:hover  { background: rgba(168, 85, 247, 0.15); border-color: var(--accent-color); }
 
 /* --- Skeleton Shimmer --- */
 @keyframes shimmer {

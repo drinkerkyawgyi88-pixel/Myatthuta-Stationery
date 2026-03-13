@@ -51,9 +51,25 @@
         <section id="gallery-section" class="content-section" style="display: none;">
             <h2 class="section-title">Product Gallery</h2>
             <div class="gallery-controls">
-                <input type="search" id="gallery-search" class="gallery-search-input" placeholder="🔍 ကုန်ပစ္စည်း ရှာဖွေရန်...">
+                <div class="search-row">
+                    <input type="search" id="gallery-search" class="gallery-search-input" placeholder="🔍 ကုန်ပစ္စည်း ရှာဖွေရန်..." autocomplete="off">
+                    <button id="search-btn" class="search-btn">ရှာဖွေ</button>
+                </div>
                 <div id="filter-container" class="filter-container">
                     <button class="filter-btn active" onclick="filterGallery('all')">All</button>
+                </div>
+            </div>
+            <div id="search-suggestions" class="search-suggestions">
+                <p class="suggestions-label">အဆိုပြုချက်များ</p>
+                <div class="suggestions-list" id="suggestions-list">
+                    <button class="suggestion-chip" data-keyword="ဘောပင်">🖊 ဘောပင် (Pen)</button>
+                    <button class="suggestion-chip" data-keyword="ခဲတံ">✏️ ခဲတံ (Pencil)</button>
+                    <button class="suggestion-chip" data-keyword="စာအုပ်">📓 စာအုပ် (Notebook)</button>
+                    <button class="suggestion-chip" data-keyword="စတစ်ကာ">🎨 စတစ်ကာ (Sticker)</button>
+                    <button class="suggestion-chip" data-keyword="တိပ်">📌 တိပ် (Tape)</button>
+                    <button class="suggestion-chip" data-keyword="ဖိုင်">📁 ဖိုင် (File)</button>
+                    <button class="suggestion-chip" data-keyword="ကြက်ခြေခတ်">📎 ကြက်ခြေခတ် (Clip)</button>
+                    <button class="suggestion-chip" data-keyword="ကြေးနီဆိုင်း">🖍 ကြေးနီဆိုင်း (Crayon)</button>
                 </div>
             </div>
             <div id="gallery-container" class="gallery-grid">

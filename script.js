@@ -106,6 +106,40 @@ function renderGallery(items) {
     }).join('');
 }
 
+// --- Advanced Search Execution ---
+function executeSearch() {
+    const term = document.getElementById('gallery-search').value.trim();
+    currentSearch = term;
+    hideSuggestions();
+
+    if (!term) {
+        currentCategory = 'all';
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.innerText === 'all');
+        });
+        renderGallery(allGalleryData);
+        return;
+    }
+
+    const lowerTerm = term.toLowerCase();
+
+    // 1. Direct matches: description contains search term
+    const directMatches = allGalleryData.filter(i =>
+        (i.Description || '').toLowerCase().includes(lowerTerm)
+    );
+
+    // 2. Categories that have direct matches
+    const matchedCategories = new Set(directMatches.map(i => i.Category).filter(Boolean));
+
+    // 3. Related items: same category but not already a direct match
+    const directURLs = new Set(directMatches.map(i => i.ImageURL));
+    const related = allGalleryData.filter(i =>
+        !directURLs.has(i.ImageURL) && matchedCategories.has(i.Category)
+    );
+
+    renderGallery([...directMatches, ...related]);
+}
+
 function applyFilters() {
     let filtered = allGalleryData;
     if (currentCategory !== 'all') {
@@ -119,6 +153,8 @@ function applyFilters() {
 }
 
 function filterGallery(cat) {
+    currentSearch = '';
+    document.getElementById('gallery-search').value = '';
     currentCategory = cat;
     applyFilters();
     document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -126,9 +162,55 @@ function filterGallery(cat) {
     });
 }
 
-document.getElementById('gallery-search').addEventListener('input', function() {
-    currentSearch = this.value.trim();
-    applyFilters();
+// --- Suggestions Panel Logic ---
+function showSuggestions() {
+    document.getElementById('search-suggestions').classList.add('visible');
+    document.getElementById('filter-container').style.display = 'none';
+    document.getElementById('gallery-container').style.display = 'none';
+}
+
+function hideSuggestions() {
+    document.getElementById('search-suggestions').classList.remove('visible');
+    document.getElementById('filter-container').style.display = '';
+    document.getElementById('gallery-container').style.display = '';
+}
+
+function selectSuggestion(keyword) {
+    document.getElementById('gallery-search').value = keyword;
+    executeSearch();
+    document.getElementById('gallery-search').blur();
+}
+
+// Wire up suggestion chips via delegation (prevents blur-before-click on desktop)
+document.getElementById('suggestions-list').addEventListener('mousedown', function(e) {
+    e.preventDefault(); // keep focus on input so blur doesn't fire before click
+});
+document.getElementById('suggestions-list').addEventListener('click', function(e) {
+    const chip = e.target.closest('.suggestion-chip');
+    if (!chip) return;
+    selectSuggestion(chip.dataset.keyword);
+});
+
+// Search input events
+const gallerySearchInput = document.getElementById('gallery-search');
+gallerySearchInput.addEventListener('focus', showSuggestions);
+gallerySearchInput.addEventListener('blur', function() {
+    // Small delay so a chip click can fire first
+    setTimeout(hideSuggestions, 150);
+});
+
+// Search button
+document.getElementById('search-btn').addEventListener('click', function() {
+    gallerySearchInput.blur();
+    executeSearch();
+});
+
+// Allow pressing Enter to search
+gallerySearchInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        this.blur();
+        executeSearch();
+    }
 });
 
 function openLightbox(idx) {
