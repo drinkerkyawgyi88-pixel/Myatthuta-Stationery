@@ -48,6 +48,9 @@ const ANNOUNCEMENT_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}
 let allGalleryData = [];
 let currentCategory = 'all';
 let currentSearch = '';
+let currentDisplayItems = [];
+let currentPage = 0;
+const PAGE_SIZE = 20;
 
 async function fetchData() {
     try {
@@ -79,6 +82,36 @@ async function fetchAnnouncement() {
     } catch (e) { console.error("Announcement Error:", e); }
 }
 
+function buildGalleryItem(item) {
+    const originalIdx = allGalleryData.findIndex(i => i.ImageURL === item.ImageURL);
+    return `
+        <div class="gallery-item" onclick="openLightbox(${originalIdx})">
+            <div class="skeleton-placeholder"></div>
+            <img src="${item.ImageURL}" class="gallery-img" loading="lazy"
+                onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';"
+                onerror="this.classList.add('loaded'); this.previousElementSibling.style.display='none';">
+            <span class="gallery-desc">${item.Description || ''}</span>
+            <span class="gallery-price">${item.Price || ''}</span>
+        </div>
+    `;
+}
+
+function updateLoadMore() {
+    const wrap = document.getElementById('load-more-wrap');
+    if (wrap) {
+        wrap.classList.toggle('visible', currentPage * PAGE_SIZE < currentDisplayItems.length);
+    }
+}
+
+function loadMoreItems() {
+    const container = document.getElementById('gallery-container');
+    if (!container) return;
+    const batch = currentDisplayItems.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+    batch.forEach(item => container.insertAdjacentHTML('beforeend', buildGalleryItem(item)));
+    currentPage++;
+    updateLoadMore();
+}
+
 function renderGallery(items) {
     const container = document.getElementById('gallery-container');
     const filterContainer = document.getElementById('filter-container');
@@ -91,19 +124,19 @@ function renderGallery(items) {
         `).join('');
     }
 
-    container.innerHTML = items.map((item) => {
-        const originalIdx = allGalleryData.findIndex(i => i.ImageURL === item.ImageURL);
-        return `
-            <div class="gallery-item" onclick="openLightbox(${originalIdx})">
-                <div class="skeleton-placeholder"></div>
-                <img src="${item.ImageURL}" class="gallery-img" loading="lazy"
-                    onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';"
-                    onerror="this.classList.add('loaded'); this.previousElementSibling.style.display='none';">
-                <span class="gallery-desc">${item.Description || ''}</span>
-                <span class="gallery-price">${item.Price || ''}</span>
-            </div>
-        `;
-    }).join('');
+    currentDisplayItems = items;
+    currentPage = 0;
+
+    if (items.length === 0) {
+        container.innerHTML = '<p class="gallery-no-results">No results found</p>';
+        updateLoadMore();
+        return;
+    }
+
+    const firstBatch = items.slice(0, PAGE_SIZE);
+    container.innerHTML = firstBatch.map(item => buildGalleryItem(item)).join('');
+    currentPage = 1;
+    updateLoadMore();
 }
 
 // --- Keyword Map: patterns scanned against descriptions ---
@@ -152,7 +185,6 @@ function showSuggestions() {
     const list = document.getElementById('suggestions-list');
     list.innerHTML = '';
 
-    // Up to 5 random categories as purple chips
     const randomCats = shuffleArray(categories).slice(0, 5);
     randomCats.forEach(cat => {
         const btn = document.createElement('button');
@@ -163,14 +195,13 @@ function showSuggestions() {
         list.appendChild(btn);
     });
 
-    // Up to 4 keyword chips that exist in the data, avoid duplicating category names
     const catSet = new Set(categories.map(c => c.toLowerCase()));
     const filteredKw = keywords.filter(k => !catSet.has(k.label.split(' (')[0].toLowerCase()));
     shuffleArray(filteredKw).slice(0, 4).forEach(({ label }) => {
         const btn = document.createElement('button');
         btn.className = 'suggestion-chip chip-keyword';
         btn.dataset.type = 'keyword';
-        btn.dataset.value = label.split(' (')[0]; // bare term for searching
+        btn.dataset.value = label.split(' (')[0];
         btn.textContent = '🔍 ' + label;
         list.appendChild(btn);
     });
@@ -178,12 +209,20 @@ function showSuggestions() {
     document.getElementById('search-suggestions').classList.add('visible');
     document.getElementById('filter-container').style.display = 'none';
     document.getElementById('gallery-container').style.display = 'none';
+    document.getElementById('load-more-wrap').style.display = 'none';
+    document.getElementById('search-overlay').classList.add('active');
+    document.getElementById('search-back-btn').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
 }
 
 function hideSuggestions() {
     document.getElementById('search-suggestions').classList.remove('visible');
     document.getElementById('filter-container').style.display = '';
     document.getElementById('gallery-container').style.display = '';
+    document.getElementById('load-more-wrap').style.display = '';
+    document.getElementById('search-overlay').classList.remove('active');
+    document.getElementById('search-back-btn').style.display = 'none';
+    document.body.style.overflow = '';
 }
 
 // --- Advanced Search Execution ---
@@ -282,6 +321,48 @@ gallerySearchInput.addEventListener('keydown', function(e) {
         executeSearch();
     }
 });
+
+// --- Debounce utility ---
+function debounce(fn, ms) {
+    let timer;
+    return function(...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), ms);
+    };
+}
+
+// --- Clear (×) button visibility ---
+function updateClearBtn() {
+    const clearBtn = document.getElementById('search-clear-btn');
+    if (clearBtn) clearBtn.style.display = gallerySearchInput.value ? 'block' : 'none';
+}
+
+gallerySearchInput.addEventListener('input', debounce(updateClearBtn, 300));
+
+// Clear button: wipe input, keep focus on input (mousedown prevents blur)
+document.getElementById('search-clear-btn').addEventListener('mousedown', e => e.preventDefault());
+document.getElementById('search-clear-btn').addEventListener('click', function() {
+    gallerySearchInput.value = '';
+    updateClearBtn();
+    gallerySearchInput.focus();
+});
+
+// Back arrow button: dismiss search mode entirely
+document.getElementById('search-back-btn').addEventListener('mousedown', e => e.preventDefault());
+document.getElementById('search-back-btn').addEventListener('click', function() {
+    gallerySearchInput.value = '';
+    updateClearBtn();
+    hideSuggestions();
+    gallerySearchInput.blur();
+});
+
+// Overlay click: dismiss suggestions (same as blurring)
+document.getElementById('search-overlay').addEventListener('click', function() {
+    gallerySearchInput.blur();
+});
+
+// Load More button
+document.getElementById('load-more-btn').addEventListener('click', loadMoreItems);
 
 function openLightbox(idx) {
     const item = allGalleryData[idx];

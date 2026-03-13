@@ -39,6 +39,8 @@
     </div>
     <div class="paper-grid"></div>
 
+    <div id="search-overlay" class="search-overlay"></div>
+
     <main class="container">
         <header class="profile">
             <div class="logo-spinning-glow">
@@ -52,19 +54,26 @@
             <h2 class="section-title">Product Gallery</h2>
             <div class="gallery-controls">
                 <div class="search-row">
-                    <input type="search" id="gallery-search" class="gallery-search-input" placeholder="🔍 ကုန်ပစ္စည်း ရှာဖွေရန်..." autocomplete="off">
-                    <button id="search-btn" class="search-btn">ရှာဖွေ</button>
+                    <button id="search-back-btn" class="search-back-btn" aria-label="Back">‹</button>
+                    <div class="search-input-wrap">
+                        <input type="search" id="gallery-search" class="gallery-search-input" placeholder="🔍 Search products..." autocomplete="off">
+                        <button id="search-clear-btn" class="search-clear-btn" aria-label="Clear">×</button>
+                    </div>
+                    <button id="search-btn" class="search-btn">Search</button>
                 </div>
                 <div id="filter-container" class="filter-container">
                     <button class="filter-btn active" onclick="filterGallery('all')">All</button>
                 </div>
             </div>
             <div id="search-suggestions" class="search-suggestions">
-                <p class="suggestions-label" id="suggestions-label">အဆိုပြုချက်များ</p>
+                <p class="suggestions-label">Suggestions</p>
                 <div class="suggestions-list" id="suggestions-list"></div>
             </div>
             <div id="gallery-container" class="gallery-grid">
-                <p class="loading-text">ပုံများ ရယူနေသည်...</p>
+                <p class="loading-text">Loading products...</p>
+            </div>
+            <div id="load-more-wrap" class="load-more-wrap">
+                <button id="load-more-btn" class="load-more-btn">Load More</button>
             </div>
         </section>
 
