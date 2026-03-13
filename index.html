@@ -52,16 +52,17 @@
             <h2 class="section-title">Product Gallery</h2>
             <div class="gallery-controls">
                 <div class="search-row">
+                    <button id="search-back-btn" class="search-back-btn" aria-label="ရှာဖွေမှု ပိတ်ရန်">←</button>
                     <input type="search" id="gallery-search" class="gallery-search-input" placeholder="🔍 ကုန်ပစ္စည်း ရှာဖွေရန်..." autocomplete="off">
                     <button id="search-btn" class="search-btn">ရှာဖွေ</button>
                 </div>
                 <div id="filter-container" class="filter-container">
                     <button class="filter-btn active" onclick="filterGallery('all')">All</button>
                 </div>
-            </div>
-            <div id="search-suggestions" class="search-suggestions">
-                <p class="suggestions-label" id="suggestions-label">အဆိုပြုချက်များ</p>
-                <div class="suggestions-list" id="suggestions-list"></div>
+                <div id="search-suggestions" class="search-suggestions">
+                    <p class="suggestions-label">အဆိုပြုချက်များ</p>
+                    <div class="suggestions-list" id="suggestions-list"></div>
+                </div>
             </div>
             <div id="gallery-container" class="gallery-grid">
                 <p class="loading-text">ပုံများ ရယူနေသည်...</p>
@@ -133,6 +134,8 @@
     </main>
 
     <button id="backToTop" class="back-to-top" aria-label="Back to top">↑</button>
+
+    <div id="search-overlay-bg"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
     <script src="script.js"></script>
