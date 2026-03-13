@@ -151,7 +151,8 @@ body {
 .gallery-controls {
     position: sticky;
     top: 0;
-    z-index: 500;
+    z-index: 1000;
+    will-change: transform;
     background: var(--ios-glass);
     backdrop-filter: var(--glass-blur) saturate(180%);
     -webkit-backdrop-filter: var(--glass-blur) saturate(180%);
@@ -162,6 +163,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    transition: top 0.1s ease;
 }
 
 /* --- Glassmorphism Search Input --- */

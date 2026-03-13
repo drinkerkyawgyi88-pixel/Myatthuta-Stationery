@@ -167,5 +167,41 @@ window.addEventListener('scroll', () => {
 
 document.getElementById('backToTop').addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
 
+// --- Visual Viewport: keep sticky controls aligned when mobile keyboard opens ---
+(function() {
+    const galleryControls = document.getElementById('gallery-section') &&
+        document.querySelector('.gallery-controls');
+
+    function syncStickyToViewport() {
+        const el = document.querySelector('.gallery-controls');
+        if (!el) return;
+        const vv = window.visualViewport;
+        if (vv) {
+            el.style.top = vv.offsetTop + 'px';
+        }
+    }
+
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncStickyToViewport);
+        window.visualViewport.addEventListener('scroll', syncStickyToViewport);
+    }
+
+    // Prevent page jump on search input focus by scrolling the controls into view
+    const searchInput = document.getElementById('gallery-search');
+    if (searchInput) {
+        searchInput.addEventListener('focus', function() {
+            setTimeout(() => {
+                const el = document.querySelector('.gallery-controls');
+                if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                syncStickyToViewport();
+            }, 300);
+        });
+        searchInput.addEventListener('blur', function() {
+            const el = document.querySelector('.gallery-controls');
+            if (el) el.style.top = '0px';
+        });
+    }
+})();
+
 // Start fetching
 fetchData();
