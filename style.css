@@ -146,3 +146,85 @@ body {
 .back-to-top.visible { opacity: 1; }
 
 .footer { margin-top: 2rem; opacity: 0.6; font-size: 0.75rem; }
+
+/* --- Gallery Sticky Controls --- */
+.gallery-controls {
+    position: sticky;
+    top: 0;
+    z-index: 500;
+    background: var(--ios-glass);
+    backdrop-filter: var(--glass-blur) saturate(180%);
+    -webkit-backdrop-filter: var(--glass-blur) saturate(180%);
+    border-bottom: 1px solid var(--ios-border);
+    border-radius: 0 0 16px 16px;
+    padding: 10px 8px 8px;
+    margin: 0 -1.2rem 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* --- Glassmorphism Search Input --- */
+.gallery-search-input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 15px;
+    border: 1px solid var(--ios-border);
+    background: var(--ios-glass);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    color: var(--brand-ink);
+    font-family: 'Quicksand', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    outline: none;
+    box-shadow: var(--glass-shadow);
+    transition: border-color 0.3s, box-shadow 0.3s;
+    -webkit-appearance: none;
+    appearance: none;
+}
+.gallery-search-input::placeholder { opacity: 0.65; }
+.gallery-search-input:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+}
+
+/* --- Skeleton Shimmer --- */
+@keyframes shimmer {
+    0%   { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+}
+
+.skeleton-placeholder {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    background: linear-gradient(
+        90deg,
+        rgba(180, 180, 200, 0.25) 25%,
+        rgba(200, 200, 220, 0.45) 50%,
+        rgba(180, 180, 200, 0.25) 75%
+    );
+    background-size: 800px 100%;
+    animation: shimmer 1.4s infinite linear;
+}
+
+body.dark-mode .skeleton-placeholder {
+    background: linear-gradient(
+        90deg,
+        rgba(50, 60, 80, 0.5) 25%,
+        rgba(80, 95, 120, 0.7) 50%,
+        rgba(50, 60, 80, 0.5) 75%
+    );
+    background-size: 800px 100%;
+    animation: shimmer 1.4s infinite linear;
+}
+
+/* --- Image Fade-in Transition --- */
+.gallery-img {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+.gallery-img.loaded {
+    opacity: 1;
+}

@@ -46,13 +46,14 @@ const GALLERY_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/expo
 const ANNOUNCEMENT_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('ကြေငြာချက်')}`;
 
 let allGalleryData = [];
+let currentCategory = 'all';
+let currentSearch = '';
 
 async function fetchData() {
     try {
         const res = await fetch(GALLERY_CSV_URL);
         const csvText = await res.text();
 
-        // PapaParse သုံးပြီး CSV ကို ပိုတိကျအောင် ဖတ်မည်
         Papa.parse(csvText, {
             header: true,
             skipEmptyLines: true,
@@ -91,11 +92,13 @@ function renderGallery(items) {
     }
 
     container.innerHTML = items.map((item) => {
-        // Lightbox အတွက် မူရင်း index ကို ရှာရန်
         const originalIdx = allGalleryData.findIndex(i => i.ImageURL === item.ImageURL);
         return `
             <div class="gallery-item" onclick="openLightbox(${originalIdx})">
-                <img src="${item.ImageURL}" class="gallery-img" loading="lazy">
+                <div class="skeleton-placeholder"></div>
+                <img src="${item.ImageURL}" class="gallery-img" loading="lazy"
+                    onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';"
+                    onerror="this.classList.add('loaded'); this.previousElementSibling.style.display='none';">
                 <span class="gallery-desc">${item.Description || ''}</span>
                 <span class="gallery-price">${item.Price || ''}</span>
             </div>
@@ -103,13 +106,30 @@ function renderGallery(items) {
     }).join('');
 }
 
-function filterGallery(cat) {
-    const filtered = cat === 'all' ? allGalleryData : allGalleryData.filter(i => i.Category === cat);
+function applyFilters() {
+    let filtered = allGalleryData;
+    if (currentCategory !== 'all') {
+        filtered = filtered.filter(i => i.Category === currentCategory);
+    }
+    if (currentSearch) {
+        const term = currentSearch.toLowerCase();
+        filtered = filtered.filter(i => (i.Description || '').toLowerCase().includes(term));
+    }
     renderGallery(filtered);
+}
+
+function filterGallery(cat) {
+    currentCategory = cat;
+    applyFilters();
     document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.classList.toggle('active', btn.innerText === cat);
     });
 }
+
+document.getElementById('gallery-search').addEventListener('input', function() {
+    currentSearch = this.value.trim();
+    applyFilters();
+});
 
 function openLightbox(idx) {
     const item = allGalleryData[idx];
