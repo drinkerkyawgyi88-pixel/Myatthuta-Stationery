@@ -224,10 +224,14 @@ body {
 /* --- Suggestions Panel --- */
 .search-suggestions {
     display: none;
-    border-top: 1px solid var(--ios-border);
-    padding: 12px 0 4px;
-    overflow-y: auto;
-    max-height: calc(var(--visual-vh, 60vh) - 80px);
+    background: var(--ios-glass);
+    backdrop-filter: var(--glass-blur) saturate(180%);
+    -webkit-backdrop-filter: var(--glass-blur) saturate(180%);
+    border: 1px solid var(--ios-border);
+    border-radius: 16px;
+    padding: 14px 12px 12px;
+    margin-bottom: 15px;
+    box-shadow: var(--glass-shadow);
     animation: fadeSlideIn 0.2s ease;
 }
 .search-suggestions.visible { display: block; }
@@ -314,90 +318,4 @@ body.dark-mode .skeleton-placeholder {
 }
 .gallery-img.loaded {
     opacity: 1;
-}
-
-/* =============================================
-   SEARCH MODE — full isolation overlay system
-   ============================================= */
-
-/* Solid background overlay that fills the entire screen */
-#search-overlay-bg {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 900;
-    background: var(--bg-base);
-    pointer-events: none;
-}
-
-/* Back button (hidden by default, shown in search mode) */
-.search-back-btn {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 44px;
-    height: 44px;
-    border-radius: 15px;
-    border: 1px solid var(--ios-border);
-    background: var(--ios-glass);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    color: var(--brand-ink);
-    font-size: 1.2rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-.search-back-btn:active { background: rgba(168, 85, 247, 0.15); }
-
-/* ---- body.search-mode rules ---- */
-
-/* Show the solid overlay */
-body.search-mode #search-overlay-bg {
-    display: block;
-}
-
-/* Hide the bottom navigation entirely */
-body.search-mode .bottom-nav {
-    display: none !important;
-}
-
-/* Fix gallery-controls to top of screen, spanning full width */
-body.search-mode .gallery-controls {
-    position: fixed;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    max-width: 420px;
-    margin: 0;
-    padding: 12px 1.2rem 0;
-    border-radius: 0 0 20px 20px;
-    z-index: 1000;
-}
-
-/* Show the back button inside search mode */
-body.search-mode .search-back-btn {
-    display: flex;
-}
-
-/* Hide gallery grid and filter bar; overlay covers them visually but display:none prevents click-through */
-body.search-mode #gallery-container {
-    display: none !important;
-}
-body.search-mode #filter-container {
-    display: none !important;
-}
-
-/* Keep the gallery section title and spacing from jumping */
-body.search-mode .section-title {
-    visibility: hidden;
-}
-
-/* Suggestions scroll area is bounded by visible viewport above keyboard */
-body.search-mode .search-suggestions {
-    max-height: calc(var(--visual-vh, 55vh) - 80px);
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
 }

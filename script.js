@@ -146,18 +146,6 @@ function shuffleArray(arr) {
     return arr.slice().sort(() => Math.random() - 0.5);
 }
 
-// --- Search Mode: full isolation enter/exit ---
-function enterSearchMode() {
-    document.body.classList.add('search-mode');
-    // Snap scroll to top so the fixed controls sit correctly at the top
-    window.scrollTo({ top: 0, behavior: 'instant' });
-}
-
-function exitSearchMode() {
-    document.body.classList.remove('search-mode');
-    document.getElementById('search-suggestions').classList.remove('visible');
-}
-
 // --- Suggestions Panel Logic ---
 function showSuggestions() {
     const { categories, keywords } = buildDynamicSuggestions();
@@ -175,24 +163,27 @@ function showSuggestions() {
         list.appendChild(btn);
     });
 
-    // Up to 4 keyword chips that exist in data; skip if label matches a category name
+    // Up to 4 keyword chips that exist in the data, avoid duplicating category names
     const catSet = new Set(categories.map(c => c.toLowerCase()));
     const filteredKw = keywords.filter(k => !catSet.has(k.label.split(' (')[0].toLowerCase()));
     shuffleArray(filteredKw).slice(0, 4).forEach(({ label }) => {
         const btn = document.createElement('button');
         btn.className = 'suggestion-chip chip-keyword';
         btn.dataset.type = 'keyword';
-        btn.dataset.value = label.split(' (')[0];
+        btn.dataset.value = label.split(' (')[0]; // bare term for searching
         btn.textContent = '🔍 ' + label;
         list.appendChild(btn);
     });
 
     document.getElementById('search-suggestions').classList.add('visible');
-    enterSearchMode();
+    document.getElementById('filter-container').style.display = 'none';
+    document.getElementById('gallery-container').style.display = 'none';
 }
 
 function hideSuggestions() {
-    exitSearchMode();
+    document.getElementById('search-suggestions').classList.remove('visible');
+    document.getElementById('filter-container').style.display = '';
+    document.getElementById('gallery-container').style.display = '';
 }
 
 // --- Advanced Search Execution ---
@@ -275,14 +266,7 @@ document.getElementById('suggestions-list').addEventListener('click', function(e
 const gallerySearchInput = document.getElementById('gallery-search');
 gallerySearchInput.addEventListener('focus', showSuggestions);
 gallerySearchInput.addEventListener('blur', function() {
-    // Delay so chip clicks can fire first before suggestions collapse
-    setTimeout(() => {
-        if (!document.body.classList.contains('search-mode')) return;
-        // Only collapse if focus moved outside the gallery-controls
-        if (!document.querySelector('.gallery-controls').contains(document.activeElement)) {
-            hideSuggestions();
-        }
-    }, 200);
+    setTimeout(hideSuggestions, 150);
 });
 
 // Search button
@@ -291,26 +275,11 @@ document.getElementById('search-btn').addEventListener('click', function() {
     executeSearch();
 });
 
-// Back button — exits search mode without running a search
-document.getElementById('search-back-btn').addEventListener('mousedown', function(e) {
-    e.preventDefault(); // keep input focused until we intentionally blur
-});
-document.getElementById('search-back-btn').addEventListener('click', function() {
-    gallerySearchInput.value = '';
-    gallerySearchInput.blur();
-    exitSearchMode();
-});
-
 // Enter key triggers search
 gallerySearchInput.addEventListener('keydown', function(e) {
     if (e.key === 'Enter') {
         this.blur();
         executeSearch();
-    }
-    if (e.key === 'Escape') {
-        this.value = '';
-        this.blur();
-        exitSearchMode();
     }
 });
 
@@ -350,28 +319,39 @@ window.addEventListener('scroll', () => {
 
 document.getElementById('backToTop').addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
 
-// --- Visual Viewport: track height for suggestions max-height; adjust sticky top ---
+// --- Visual Viewport: keep sticky controls aligned when mobile keyboard opens ---
 (function() {
-    function onViewportChange() {
+    const galleryControls = document.getElementById('gallery-section') &&
+        document.querySelector('.gallery-controls');
+
+    function syncStickyToViewport() {
+        const el = document.querySelector('.gallery-controls');
+        if (!el) return;
         const vv = window.visualViewport;
-        if (!vv) return;
-
-        // Expose visual viewport height as a CSS variable for suggestions max-height
-        document.documentElement.style.setProperty('--visual-vh', vv.height + 'px');
-
-        // Only adjust sticky top when NOT in search mode
-        // (in search mode, gallery-controls is position:fixed and manages itself)
-        if (!document.body.classList.contains('search-mode')) {
-            const el = document.querySelector('.gallery-controls');
-            if (el) el.style.top = vv.offsetTop + 'px';
+        if (vv) {
+            el.style.top = vv.offsetTop + 'px';
         }
     }
 
     if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', onViewportChange);
-        window.visualViewport.addEventListener('scroll', onViewportChange);
-        // Set initial value
-        onViewportChange();
+        window.visualViewport.addEventListener('resize', syncStickyToViewport);
+        window.visualViewport.addEventListener('scroll', syncStickyToViewport);
+    }
+
+    // Prevent page jump on search input focus by scrolling the controls into view
+    const searchInput = document.getElementById('gallery-search');
+    if (searchInput) {
+        searchInput.addEventListener('focus', function() {
+            setTimeout(() => {
+                const el = document.querySelector('.gallery-controls');
+                if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                syncStickyToViewport();
+            }, 300);
+        });
+        searchInput.addEventListener('blur', function() {
+            const el = document.querySelector('.gallery-controls');
+            if (el) el.style.top = '0px';
+        });
     }
 })();
 
