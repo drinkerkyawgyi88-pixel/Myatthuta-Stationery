@@ -14,6 +14,11 @@ function showSection(sectionId, element) {
         document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
         element.classList.add('active');
     }
+
+    // Always exit search mode when navigating tabs
+    if(document.body.classList.contains('search-mode')) {
+        hideSuggestions();
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -48,9 +53,7 @@ const ANNOUNCEMENT_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}
 let allGalleryData = [];
 let currentCategory = 'all';
 let currentSearch = '';
-let currentDisplayItems = [];
-let currentPage = 0;
-const PAGE_SIZE = 20;
+let displayLimit = 20; // စစချင်း ပုံ ၂၀ ပဲပြမယ်
 
 async function fetchData() {
     try {
@@ -82,41 +85,13 @@ async function fetchAnnouncement() {
     } catch (e) { console.error("Announcement Error:", e); }
 }
 
-function buildGalleryItem(item) {
-    const originalIdx = allGalleryData.findIndex(i => i.ImageURL === item.ImageURL);
-    return `
-        <div class="gallery-item" onclick="openLightbox(${originalIdx})">
-            <div class="skeleton-placeholder"></div>
-            <img src="${item.ImageURL}" class="gallery-img" loading="lazy"
-                onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';"
-                onerror="this.classList.add('loaded'); this.previousElementSibling.style.display='none';">
-            <span class="gallery-desc">${item.Description || ''}</span>
-            <span class="gallery-price">${item.Price || ''}</span>
-        </div>
-    `;
-}
-
-function updateLoadMore() {
-    const wrap = document.getElementById('load-more-wrap');
-    if (wrap) {
-        wrap.classList.toggle('visible', currentPage * PAGE_SIZE < currentDisplayItems.length);
-    }
-}
-
-function loadMoreItems() {
-    const container = document.getElementById('gallery-container');
-    if (!container) return;
-    const batch = currentDisplayItems.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
-    batch.forEach(item => container.insertAdjacentHTML('beforeend', buildGalleryItem(item)));
-    currentPage++;
-    updateLoadMore();
-}
-
 function renderGallery(items) {
     const container = document.getElementById('gallery-container');
     const filterContainer = document.getElementById('filter-container');
+    const loadMoreBtn = document.getElementById('load-more-btn');
     if (!container) return;
 
+    // Filter ခလုတ်များ တည်ဆောက်ခြင်း (အရင်အတိုင်းပဲ)
     if (filterContainer && allGalleryData.length > 0 && filterContainer.children.length <= 1) {
         const categories = ['all', ...new Set(allGalleryData.map(i => i.Category).filter(Boolean))];
         filterContainer.innerHTML = categories.map(cat => `
@@ -124,22 +99,32 @@ function renderGallery(items) {
         `).join('');
     }
 
-    currentDisplayItems = items;
-    currentPage = 0;
+    // --- ဒီအပိုင်းက အသစ်ပါ ---
+    const visibleItems = items.slice(0, displayLimit); // သတ်မှတ်ထားတဲ့ အရေအတွက်ပဲ ဖြတ်ယူမယ်
 
-    if (items.length === 0) {
-        container.innerHTML = '<p class="gallery-no-results">No results found</p>';
-        updateLoadMore();
-        return;
+    if (items.length > displayLimit) {
+        loadMoreBtn.style.display = 'block'; // ပြစရာ ကျန်သေးရင် ခလုတ်ပြမယ်
+    } else {
+        loadMoreBtn.style.display = 'none'; // မကျန်တော့ရင် ခလုတ်ဖျောက်မယ်
     }
+    // ----------------------
 
-    const firstBatch = items.slice(0, PAGE_SIZE);
-    container.innerHTML = firstBatch.map(item => buildGalleryItem(item)).join('');
-    currentPage = 1;
-    updateLoadMore();
+    container.innerHTML = visibleItems.map((item) => {
+        const originalIdx = allGalleryData.findIndex(i => i.ImageURL === item.ImageURL);
+        return `
+            <div class="gallery-item" onclick="openLightbox(${originalIdx})">
+                <div class="skeleton-placeholder"></div>
+                <img src="${item.ImageURL}" class="gallery-img" loading="lazy"
+                    onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';">
+                <span class="gallery-desc">${item.Description || ''}</span>
+                <span class="gallery-price">${item.Price || ''}</span>
+            </div>
+        `;
+    }).join('');
 }
 
-// --- Keyword Map: patterns scanned against descriptions ---
+
+// --- Keyword Map ---
 const KEYWORD_MAP = [
     { pattern: /blind\s*box/i,   label: 'Blind Box' },
     { pattern: /ဘောပင်/,          label: 'ဘောပင် (Pen)' },
@@ -163,29 +148,25 @@ const KEYWORD_MAP = [
     { pattern: /pencil/i,          label: 'Pencil' },
 ];
 
-// Returns unique categories + keywords that actually appear in the loaded data
 function buildDynamicSuggestions() {
     const categories = [...new Set(allGalleryData.map(i => i.Category).filter(Boolean))];
-
     const keywords = KEYWORD_MAP.filter(({ pattern }) =>
         allGalleryData.some(i => pattern.test(i.Description || ''))
     );
-
     return { categories, keywords };
 }
 
-// Shuffle helper
 function shuffleArray(arr) {
     return arr.slice().sort(() => Math.random() - 0.5);
 }
 
-// --- Suggestions Panel Logic ---
+// --- FULLSCREEN SHOP UI LOGIC ---
 function showSuggestions() {
     const { categories, keywords } = buildDynamicSuggestions();
     const list = document.getElementById('suggestions-list');
     list.innerHTML = '';
 
-    const randomCats = shuffleArray(categories).slice(0, 5);
+    const randomCats = shuffleArray(categories).slice(0, 4);
     randomCats.forEach(cat => {
         const btn = document.createElement('button');
         btn.className = 'suggestion-chip chip-category';
@@ -197,7 +178,7 @@ function showSuggestions() {
 
     const catSet = new Set(categories.map(c => c.toLowerCase()));
     const filteredKw = keywords.filter(k => !catSet.has(k.label.split(' (')[0].toLowerCase()));
-    shuffleArray(filteredKw).slice(0, 4).forEach(({ label }) => {
+    shuffleArray(filteredKw).slice(0, 6).forEach(({ label }) => {
         const btn = document.createElement('button');
         btn.className = 'suggestion-chip chip-keyword';
         btn.dataset.type = 'keyword';
@@ -206,24 +187,25 @@ function showSuggestions() {
         list.appendChild(btn);
     });
 
-    document.getElementById('search-suggestions').classList.add('visible');
-    document.getElementById('filter-container').style.display = 'none';
-    document.getElementById('gallery-container').style.display = 'none';
-    document.getElementById('load-more-wrap').style.display = 'none';
-    document.getElementById('search-overlay').classList.add('active');
+    // MAGIC: Lock the body and enter Fullscreen Search Mode
+    document.body.classList.add('search-mode');
     document.getElementById('search-back-btn').style.display = 'flex';
-    document.body.style.overflow = 'hidden';
 }
 
 function hideSuggestions() {
-    document.getElementById('search-suggestions').classList.remove('visible');
-    document.getElementById('filter-container').style.display = '';
-    document.getElementById('gallery-container').style.display = '';
-    document.getElementById('load-more-wrap').style.display = '';
-    document.getElementById('search-overlay').classList.remove('active');
+    // MAGIC: Unlock body and restore original view
+    document.body.classList.remove('search-mode');
     document.getElementById('search-back-btn').style.display = 'none';
-    document.body.style.overflow = '';
+    document.getElementById('gallery-search').blur();
 }
+
+// Back Arrow Button Logic
+document.getElementById('search-back-btn').addEventListener('click', function() {
+    document.getElementById('gallery-search').value = '';
+    currentSearch = '';
+    hideSuggestions();
+    applyFilters();
+});
 
 // --- Advanced Search Execution ---
 function executeSearch() {
@@ -241,13 +223,10 @@ function executeSearch() {
     }
 
     const lowerTerm = term.toLowerCase();
-
-    // 1. Direct matches: description contains search term
     const directMatches = allGalleryData.filter(i =>
         (i.Description || '').toLowerCase().includes(lowerTerm)
     );
 
-    // 2. Categories of direct matches → find related items
     const matchedCategories = new Set(directMatches.map(i => i.Category).filter(Boolean));
     const directURLs = new Set(directMatches.map(i => i.ImageURL));
     const related = allGalleryData.filter(i =>
@@ -279,91 +258,36 @@ function filterGallery(cat) {
     });
 }
 
-// Wire up suggestion chips via delegation (mousedown prevents blur-before-click on desktop)
-document.getElementById('suggestions-list').addEventListener('mousedown', function(e) {
-    e.preventDefault();
-});
+// Delegate clicks for Suggestion Chips
+document.getElementById('suggestions-list').addEventListener('mousedown', function(e) { e.preventDefault(); });
 document.getElementById('suggestions-list').addEventListener('click', function(e) {
     const chip = e.target.closest('.suggestion-chip');
     if (!chip) return;
 
     if (chip.dataset.type === 'category') {
-        // Category chip: filter by category, clear search text
         hideSuggestions();
         document.getElementById('gallery-search').value = '';
-        document.getElementById('gallery-search').blur();
         filterGallery(chip.dataset.value);
     } else {
-        // Keyword chip: run text search
         document.getElementById('gallery-search').value = chip.dataset.value;
-        document.getElementById('gallery-search').blur();
         executeSearch();
     }
 });
 
-// Search input events
+// Search Triggers
 const gallerySearchInput = document.getElementById('gallery-search');
 gallerySearchInput.addEventListener('focus', showSuggestions);
-gallerySearchInput.addEventListener('blur', function() {
-    setTimeout(hideSuggestions, 150);
-});
 
-// Search button
-document.getElementById('search-btn').addEventListener('click', function() {
-    gallerySearchInput.blur();
-    executeSearch();
-});
+document.getElementById('search-btn').addEventListener('click', executeSearch);
 
-// Enter key triggers search
 gallerySearchInput.addEventListener('keydown', function(e) {
     if (e.key === 'Enter') {
-        this.blur();
+        e.preventDefault(); // Prevents default form submit behavior
         executeSearch();
     }
 });
 
-// --- Debounce utility ---
-function debounce(fn, ms) {
-    let timer;
-    return function(...args) {
-        clearTimeout(timer);
-        timer = setTimeout(() => fn.apply(this, args), ms);
-    };
-}
-
-// --- Clear (×) button visibility ---
-function updateClearBtn() {
-    const clearBtn = document.getElementById('search-clear-btn');
-    if (clearBtn) clearBtn.style.display = gallerySearchInput.value ? 'block' : 'none';
-}
-
-gallerySearchInput.addEventListener('input', debounce(updateClearBtn, 300));
-
-// Clear button: wipe input, keep focus on input (mousedown prevents blur)
-document.getElementById('search-clear-btn').addEventListener('mousedown', e => e.preventDefault());
-document.getElementById('search-clear-btn').addEventListener('click', function() {
-    gallerySearchInput.value = '';
-    updateClearBtn();
-    gallerySearchInput.focus();
-});
-
-// Back arrow button: dismiss search mode entirely
-document.getElementById('search-back-btn').addEventListener('mousedown', e => e.preventDefault());
-document.getElementById('search-back-btn').addEventListener('click', function() {
-    gallerySearchInput.value = '';
-    updateClearBtn();
-    hideSuggestions();
-    gallerySearchInput.blur();
-});
-
-// Overlay click: dismiss suggestions (same as blurring)
-document.getElementById('search-overlay').addEventListener('click', function() {
-    gallerySearchInput.blur();
-});
-
-// Load More button
-document.getElementById('load-more-btn').addEventListener('click', loadMoreItems);
-
+// --- Lightbox Logic ---
 function openLightbox(idx) {
     const item = allGalleryData[idx];
     if (item) {
@@ -376,65 +300,28 @@ function openLightbox(idx) {
 
 function closeLightbox() {
     document.getElementById('lightbox').classList.remove('active');
-    document.body.style.overflow = 'auto';
+    document.body.style.overflow = '';
 }
 
 document.getElementById('lightbox').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeLightbox();
-    }
+    if (e.target === this) closeLightbox();
 });
+document.getElementById('lightbox-img').addEventListener('click', function(e) { e.stopPropagation(); });
+document.getElementById('lightbox-caption').addEventListener('click', function(e) { e.stopPropagation(); });
 
-document.getElementById('lightbox-img').addEventListener('click', function(e) {
-    e.stopPropagation();
-});
-
-document.getElementById('lightbox-caption').addEventListener('click', function(e) {
-    e.stopPropagation();
-});
-
+// Back to Top button
 window.addEventListener('scroll', () => {
     const btt = document.getElementById('backToTop');
     if(btt) btt.classList.toggle('visible', window.scrollY > 300);
 });
-
 document.getElementById('backToTop').addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
 
-// --- Visual Viewport: keep sticky controls aligned when mobile keyboard opens ---
-(function() {
-    const galleryControls = document.getElementById('gallery-section') &&
-        document.querySelector('.gallery-controls');
+// Note: Removed the visualViewport hack completely. 
+// Standard CSS position: fixed (via body.search-mode) handles mobile keyboard layout natively and eliminates the cursor misalignment bug.
+function loadMore() {
+    displayLimit += 20; // ၂၀ စီ ထပ်တိုးပြမယ်
+    applyFilters();
+}
 
-    function syncStickyToViewport() {
-        const el = document.querySelector('.gallery-controls');
-        if (!el) return;
-        const vv = window.visualViewport;
-        if (vv) {
-            el.style.top = vv.offsetTop + 'px';
-        }
-    }
 
-    if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', syncStickyToViewport);
-        window.visualViewport.addEventListener('scroll', syncStickyToViewport);
-    }
-
-    // Prevent page jump on search input focus by scrolling the controls into view
-    const searchInput = document.getElementById('gallery-search');
-    if (searchInput) {
-        searchInput.addEventListener('focus', function() {
-            setTimeout(() => {
-                const el = document.querySelector('.gallery-controls');
-                if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
-                syncStickyToViewport();
-            }, 300);
-        });
-        searchInput.addEventListener('blur', function() {
-            const el = document.querySelector('.gallery-controls');
-            if (el) el.style.top = '0px';
-        });
-    }
-})();
-
-// Start fetching
 fetchData();

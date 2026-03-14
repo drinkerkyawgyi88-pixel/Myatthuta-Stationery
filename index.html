@@ -39,8 +39,6 @@
     </div>
     <div class="paper-grid"></div>
 
-    <div id="search-overlay" class="search-overlay"></div>
-
     <main class="container">
         <header class="profile">
             <div class="logo-spinning-glow">
@@ -52,29 +50,33 @@
 
         <section id="gallery-section" class="content-section" style="display: none;">
             <h2 class="section-title">Product Gallery</h2>
-            <div class="gallery-controls">
+
+            <div class="gallery-controls" id="gallery-controls">
                 <div class="search-row">
-                    <button id="search-back-btn" class="search-back-btn" aria-label="Back">‹</button>
-                    <div class="search-input-wrap">
-                        <input type="search" id="gallery-search" class="gallery-search-input" placeholder="🔍 Search products..." autocomplete="off">
-                        <button id="search-clear-btn" class="search-clear-btn" aria-label="Clear">×</button>
-                    </div>
-                    <button id="search-btn" class="search-btn">Search</button>
+                    <button id="search-back-btn" class="back-arrow-btn" style="display: none;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <input type="search" id="gallery-search" class="gallery-search-input" placeholder="🔍 ကုန်ပစ္စည်း ရှာဖွေရန်..." autocomplete="off">
+                    <button id="search-btn" class="search-btn">ရှာဖွေ</button>
                 </div>
                 <div id="filter-container" class="filter-container">
                     <button class="filter-btn active" onclick="filterGallery('all')">All</button>
                 </div>
             </div>
+
             <div id="search-suggestions" class="search-suggestions">
-                <p class="suggestions-label">Suggestions</p>
-                <div class="suggestions-list" id="suggestions-list"></div>
+                <div class="suggestion-section">
+                    <p class="suggestions-label">ရှာဖွေမှု အဆိုပြုချက်များ</p>
+                    <div class="suggestions-list" id="suggestions-list"></div>
+                </div>
             </div>
+
             <div id="gallery-container" class="gallery-grid">
-                <p class="loading-text">Loading products...</p>
-            </div>
-            <div id="load-more-wrap" class="load-more-wrap">
-                <button id="load-more-btn" class="load-more-btn">Load More</button>
-            </div>
+                <p class="loading-text">ပုံများ ရယူနေသည်...</p> 
+            </div><button id="load-more-btn" class="load-more-btn" style="display: none;" onclick="loadMore()">
+                နောက်ထပ်ပုံများ ကြည့်ရန် ✨
+            </button>
+
         </section>
 
         <div id="lightbox" class="lightbox" onclick="closeLightbox()">
@@ -100,7 +102,6 @@
                 </div>
                 <span class="arrow">→</span>
             </a>
-
             <a href="https://maps.app.goo.gl/wr6cY4Ur6GPEYSU86?g_st=ic" class="glass-card-3d" target="_blank">
                 <div class="card-content">
                     <img src="https://upload.wikimedia.org/wikipedia/commons/a/aa/Google_Maps_icon_%282020%29.svg" class="nav-icon">
@@ -108,7 +109,6 @@
                 </div>
                 <span class="arrow">→</span>
             </a>
-
             <a href="https://t.me/kyawswaroo1988" class="glass-card-3d" target="_blank">
                 <div class="card-content">
                     <img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" class="nav-icon">
@@ -116,7 +116,6 @@
                 </div>
                 <span class="arrow">→</span>
             </a>
-
             <div class="call-row">
                 <a href="tel:+959795147186" class="mini-glass-card-3d">
                     <div class="liquid-icon-circle">📞</div>
